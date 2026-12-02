@@ -1,27 +1,40 @@
 # Portfolio MCP Integration
 
-The portfolio exposes a stateless Streamable HTTP MCP endpoint at `/api/mcp`.
-
-## Authentication
-
-Set `MCP_API_TOKEN` to a high-entropy secret and redeploy. Send it on every request:
-
-```http
-Authorization: Bearer <MCP_API_TOKEN>
-Content-Type: application/json
-```
-
-The token is separate from the existing admin username/password and session cookie. The MCP endpoint does not read or expose credentials.
+The portfolio exposes a stateless Streamable HTTP MCP endpoint at `/api/mcp` and an OAuth 2.1 authorization-code flow with PKCE.
 
 ## ChatGPT connection
 
-In ChatGPT MCP connector settings, use the deployed HTTPS URL:
+In ChatGPT's custom MCP server settings, use:
 
-```text
-https://shahrozkhan.vercel.app/api/mcp
-```
+- **Name:** Portfolio Manager
+- **Description:** Read and manage portfolio profile, projects, skills, testimonials, and visibility.
+- **Server URL:** `https://shahrozkhan.vercel.app/api/mcp`
+- **Authentication:** OAuth
+- **OAuth client setup:** Dynamic Client Registration (DCR)
 
-Configure bearer authentication with the value of `MCP_API_TOKEN`.
+Do not select no authentication. ChatGPT discovers the authorization, token, and dynamic client registration endpoints from OAuth metadata.
+
+## OAuth setup
+
+The authorization service reuses the existing admin sign-in and session cookie. The admin must sign in and explicitly approve ChatGPT's requested portfolio access. Access tokens expire after one hour. If the registered client requests the refresh-token grant, refresh tokens expire after 30 days and rotate on use. Tokens are bound to the MCP resource and client, and require `mcp:tools`.
+
+Configure these Vercel environment variables:
+
+- `ADMIN_USERNAME`
+- `ADMIN_PASSWORD`
+- `ADMIN_SESSION_SECRET` (at least 32 characters)
+- `BLOB_READ_WRITE_TOKEN` (required in production for atomic, one-time authorization-code redemption)
+- `MCP_PUBLIC_URL` (optional; defaults to `https://shahrozkhan.vercel.app`; configure an origin only, without a path)
+
+Redeploy after configuring environment variables. `MCP_API_TOKEN` is no longer used and can be removed.
+
+The OAuth metadata endpoints are:
+
+- `/.well-known/oauth-authorization-server`
+- `/.well-known/oauth-protected-resource/api/mcp`
+- `/oauth/register`
+- `/oauth/authorize`
+- `/oauth/token`
 
 ## Available tools
 
@@ -34,7 +47,7 @@ Configure bearer authentication with the value of `MCP_API_TOKEN`.
 - `media_upload`: upload an allowed image supplied as a base64 data URL to existing Cloudinary storage.
 - `portfolio_audit`: report supported and unsupported resource coverage.
 
-Delete tools require `confirmed: true`. Destructive operations are not available without the MCP bearer token.
+Delete tools require `confirmed: true`. Every MCP request requires a valid OAuth access token; the token is issued only after admin authentication and explicit consent.
 
 ## Current limitations
 
