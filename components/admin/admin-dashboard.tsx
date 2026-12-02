@@ -299,6 +299,14 @@ export default function AdminDashboard({ data }: { data: SiteData }) {
     await submitJson({ endpoint: `/api/admin/projects/${project.id}/visibility`, method: "PATCH", payload: { visible: project.visible === false }, mutation: "project", successMessage: "Project visibility updated" })
   }
 
+  const toggleSkill = async (skill: Skill) => {
+    await submitJson({ endpoint: `/api/admin/skills/${skill.id}/visibility`, method: "PATCH", payload: { visible: skill.visible === false }, mutation: "skill", successMessage: "Skill visibility updated" })
+  }
+
+  const toggleReview = async (review: Review) => {
+    await submitJson({ endpoint: `/api/admin/reviews/${review.id}/visibility`, method: "PATCH", payload: { visible: review.visible === false }, mutation: "review", successMessage: "Review visibility updated" })
+  }
+
   const requestDelete = (target: DeleteTarget) => {
     setStatus(null)
     setDeleteTarget(target)
@@ -615,6 +623,9 @@ export default function AdminDashboard({ data }: { data: SiteData }) {
                             <p className="mt-2 text-sm text-foreground/85">{skill.description}</p>
                           </div>
                           <div className="flex shrink-0 gap-2">
+                            <Button type="button" variant="outline" size="icon" className="h-8 w-8 bg-transparent" aria-label={`${skill.visible === false ? "Show" : "Hide"} ${skill.name}`} onClick={() => toggleSkill(skill)} disabled={saving !== null}>
+                              {skill.visible === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                            </Button>
                             <Button
                               type="button"
                               variant="outline"
@@ -799,6 +810,9 @@ export default function AdminDashboard({ data }: { data: SiteData }) {
                             </div>
                           </div>
                           <div className="flex shrink-0 gap-2">
+                            <Button type="button" variant="outline" size="icon" className="h-8 w-8 bg-transparent" aria-label={`${review.visible === false ? "Show" : "Hide"} ${review.name}`} onClick={() => toggleReview(review)} disabled={saving !== null}>
+                              {review.visible === false ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                            </Button>
                             <Button
                               type="button"
                               variant="outline"

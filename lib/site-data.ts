@@ -42,7 +42,10 @@ function normalizeSiteData(data: Partial<SiteData> | null | undefined): SiteData
       ...fallback.visibility,
       ...(data?.visibility ?? {}),
     },
-    skills: Array.isArray(data?.skills) && data.skills.length > 0 ? data.skills : fallback.skills,
+    skills:
+      Array.isArray(data?.skills) && data.skills.length > 0
+        ? data.skills.map((skill) => ({ ...skill, visible: skill.visible !== false }))
+        : fallback.skills,
     projects:
       Array.isArray(data?.projects) && data.projects.length > 0
         ? data.projects.map((project, index) => {
@@ -67,7 +70,10 @@ function normalizeSiteData(data: Partial<SiteData> | null | undefined): SiteData
             }
           })
         : fallback.projects,
-    reviews: Array.isArray(data?.reviews) && data.reviews.length > 0 ? data.reviews : fallback.reviews,
+    reviews:
+      Array.isArray(data?.reviews) && data.reviews.length > 0
+        ? data.reviews.map((review) => ({ ...review, visible: review.visible !== false }))
+        : fallback.reviews,
   }
 }
 
@@ -168,6 +174,26 @@ export async function updateProjectVisibility(id: number, visible: boolean) {
   await queueWrite(async () => {
     const current = await readSiteDataFile()
     await writeSiteDataFile({ ...current, projects: current.projects.map((project) => project.id === id ? { ...project, visible } : project) })
+  })
+}
+
+export async function updateSkillVisibility(id: number, visible: boolean) {
+  await queueWrite(async () => {
+    const current = await readSiteDataFile()
+    await writeSiteDataFile({
+      ...current,
+      skills: current.skills.map((skill) => (skill.id === id ? { ...skill, visible } : skill)),
+    })
+  })
+}
+
+export async function updateReviewVisibility(id: number, visible: boolean) {
+  await queueWrite(async () => {
+    const current = await readSiteDataFile()
+    await writeSiteDataFile({
+      ...current,
+      reviews: current.reviews.map((review) => (review.id === id ? { ...review, visible } : review)),
+    })
   })
 }
 

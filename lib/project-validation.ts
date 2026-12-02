@@ -68,7 +68,7 @@ export function validateProjectFields({ title, slug, description, longDescriptio
     return "Project status is invalid."
   }
 
-  if ((startDate && !/^\\d{4}-\\d{2}$/.test(startDate)) || (endDate && !/^\\d{4}-\\d{2}$/.test(endDate))) {
+  if ((startDate && !/^\d{4}-\d{2}$/.test(startDate)) || (endDate && !/^\d{4}-\d{2}$/.test(endDate))) {
     return "Project dates must use YYYY-MM format."
   }
 

@@ -31,13 +31,19 @@ export function usePortfolioData(loadSiteData: () => Promise<SiteData> = fetchSi
 
   const visibility = siteData.visibility ?? DEFAULT_SITE_DATA.visibility
   const profile = siteData.profile
-  const skills = useMemo(() => (visibility.skills ? siteData.skills : []), [siteData.skills, visibility.skills])
+  const skills = useMemo(
+    () => (visibility.skills ? siteData.skills.filter((skill) => skill.visible !== false) : []),
+    [siteData.skills, visibility.skills],
+  )
   const projects = useMemo(
     () =>
       visibility.projects ? siteData.projects.filter((project) => project.visible !== false) : [],
     [siteData.projects, visibility.projects],
   )
-  const reviews = useMemo(() => (visibility.reviews ? siteData.reviews : []), [siteData.reviews, visibility.reviews])
+  const reviews = useMemo(
+    () => (visibility.reviews ? siteData.reviews.filter((review) => review.visible !== false) : []),
+    [siteData.reviews, visibility.reviews],
+  )
   const navigationSections = useMemo(
     () => [
       "home",
