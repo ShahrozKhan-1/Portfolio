@@ -3,6 +3,7 @@ import { verifyAdminSessionToken } from "@/lib/auth"
 import {
   createAuthorizationCode,
   createAuthorizationRequestToken,
+  getMcpPublicOrigin,
   getMcpResourceUrl,
   getOAuthClient,
   isAllowedRedirectUri,
@@ -21,14 +22,14 @@ function escapeHtml(value: string) {
   })[character]!)
 }
 
-function htmlResponse(html: string, status = 200) {
+function htmlResponse(html: string, status = 200, formActionOrigin?: string) {
   return new Response(html, {
     status,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+      "Content-Security-Policy": `default-src 'none'; style-src 'unsafe-inline'; form-action 'self'${formActionOrigin ? ` ${formActionOrigin}` : ""}; base-uri 'none'; frame-ancestors 'none'`,
       "Referrer-Policy": "no-referrer",
     },
   })
@@ -86,7 +87,9 @@ export async function GET(request: Request) {
   }
 
   const redirectOrigin = new URL(redirectUri).origin
-  return htmlResponse(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Authorize portfolio management</title><body style="font:16px system-ui;max-width:560px;margin:12vh auto;padding:24px;color:#eee;background:#111"><h1>Authorize ${escapeHtml(client.client_name || "ChatGPT")}</h1><p>OAuth client redirect destination: <strong>${escapeHtml(redirectOrigin)}</strong></p><p>This connection can read and make changes to your portfolio, including deleting content and changing what is published. Only approve if you initiated this connection and trust the client and redirect destination above.</p><form method="post" action="/oauth/authorize"><input type="hidden" name="request_token" value="${escapeHtml(token)}"><button name="consent" value="approve" style="padding:12px 20px">Authorize portfolio access</button></form><p><a href="/admin" style="color:#aaa">Cancel</a></p></body></html>`)
+  const authorizationEndpoint = new URL("/oauth/authorize", getMcpPublicOrigin()).href
+  const publicOrigin = new URL(authorizationEndpoint).origin
+  return htmlResponse(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Authorize portfolio management</title><body style="font:16px system-ui;max-width:560px;margin:12vh auto;padding:24px;color:#eee;background:#111"><h1>Authorize ${escapeHtml(client.client_name || "ChatGPT")}</h1><p>OAuth client redirect destination: <strong>${escapeHtml(redirectOrigin)}</strong></p><p>This connection can read and make changes to your portfolio, including deleting content and changing what is published. Only approve if you initiated this connection and trust the client and redirect destination above.</p><form method="post" action="${escapeHtml(authorizationEndpoint)}"><input type="hidden" name="request_token" value="${escapeHtml(token)}"><button name="consent" value="approve" style="padding:12px 20px">Authorize portfolio access</button></form><p><a href="/admin" style="color:#aaa">Cancel</a></p></body></html>`, 200, publicOrigin)
 }
 
 export async function POST(request: Request) {
