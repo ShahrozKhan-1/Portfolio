@@ -19,6 +19,7 @@ export type Skill = {
   iconKey: string
   accent: string
   orderIndex: number
+  visible?: boolean
 }
 
 export type ProjectStatus = "completed" | "in-progress" | "planned" | "maintenance"
@@ -72,6 +73,7 @@ export type Review = {
   avatarUrl: string
   rating: number
   orderIndex: number
+  visible?: boolean
 }
 
 export type SiteData = {

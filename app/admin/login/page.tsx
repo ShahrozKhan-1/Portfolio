@@ -16,9 +16,11 @@ export default function AdminLoginPage({
 }: {
   searchParams?: {
     error?: string
+    returnTo?: string
   }
 }) {
   const error = searchParams?.error
+  const returnTo = searchParams?.returnTo ?? ""
 
   return (
     <div className="relative flex min-h-screen items-center justify-center px-5 py-16">
@@ -43,6 +45,7 @@ export default function AdminLoginPage({
         ) : null}
 
         <form action="/api/admin/login" method="post" className="space-y-4">
+          {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
           <div className="space-y-2">
             <label
               htmlFor="username"
