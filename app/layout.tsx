@@ -63,6 +63,7 @@ export async function generateMetadata(): Promise<Metadata> {
     authors: [{ name: SITE_NAME, url: SITE_URL }],
     creator: SITE_NAME,
     publisher: SITE_NAME,
+    verification: { google: "Ub1NSPhO1IUgr6VVbE0pXt4gtiQ1fFQ8BbDqxj1NcTI" },
     alternates: { canonical: "/" },
     robots: {
       index: true,
