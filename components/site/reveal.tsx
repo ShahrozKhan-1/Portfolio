@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import { motion, useReducedMotion } from "framer-motion"
+import { useIntroReady } from "@/components/site/preloader"
 import { cn } from "@/lib/utils"
 
 type RevealProps = {
@@ -48,14 +49,15 @@ export function LineMask({
   className?: string
 }) {
   const reduce = useReducedMotion()
+  const introReady = useIntroReady()
 
   return (
     <span className="block overflow-hidden pb-[0.06em]">
       <motion.span
         data-anim
-        className={cn("block will-change-transform", className)}
+        className={cn("block will-change-transform motion-reduce:!transform-none", className)}
         initial={reduce ? undefined : { y: "115%", rotate: 2 }}
-        animate={reduce ? undefined : { y: 0, rotate: 0 }}
+        animate={!reduce && introReady ? { y: 0, rotate: 0 } : undefined}
         transition={{ duration: 0.85, delay, ease: [0.22, 1, 0.36, 1] }}
       >
         {children}
@@ -74,13 +76,14 @@ export function FadeIn({
   delay?: number
 }) {
   const reduce = useReducedMotion()
+  const introReady = useIntroReady()
 
   return (
     <motion.div
       data-anim
-      className={className}
+      className={cn("motion-reduce:!opacity-100 motion-reduce:!filter-none", className)}
       initial={reduce ? undefined : { opacity: 0, filter: "blur(6px)" }}
-      animate={reduce ? undefined : { opacity: 1, filter: "blur(0px)" }}
+      animate={!reduce && introReady ? { opacity: 1, filter: "blur(0px)" } : undefined}
       transition={{ duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}

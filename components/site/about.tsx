@@ -129,7 +129,7 @@ export function About({ profile, projects, skills }: AboutProps) {
                   <div>
                     <span className="eyebrow">Currently</span>
                     <h3 className="mt-4 font-display text-2xl tracking-tight text-white sm:text-[1.75rem]">
-                      Python Developer
+                      {profile.role}
                       <span className="text-white/55"> @ </span>
                       SiliconWhiz
                     </h3>

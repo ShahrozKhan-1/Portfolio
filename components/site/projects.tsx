@@ -1,8 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import Link from "next/link"
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion"
 import { ArrowUpRight } from "lucide-react"
 import { SectionHeading } from "@/components/site/section-heading"
 import { Reveal } from "@/components/site/reveal"
@@ -13,6 +13,8 @@ import type { Project } from "@/lib/site-types"
 export function Projects({ projects }: { projects: Project[] }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const reduce = useReducedMotion()
+  const previewRef = useRef<HTMLDivElement>(null)
+  const previewSeen = useInView(previewRef, { once: true, amount: 0.3 })
 
   if (!projects.length) return null
 
@@ -124,7 +126,7 @@ export function Projects({ projects }: { projects: Project[] }) {
           {/* Desktop: sticky preview */}
           <div className="hidden lg:block">
             <div className="sticky top-28">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/10 bg-ink-2 shadow-[0_50px_120px_-50px_rgba(0,0,0,1)]">
+              <div ref={previewRef} className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/10 bg-ink-2 shadow-[0_50px_120px_-50px_rgba(0,0,0,1)]">
                 <AnimatePresence initial={false}>
                   <motion.div
                     key={activeProject.id}
@@ -134,7 +136,7 @@ export function Projects({ projects }: { projects: Project[] }) {
                     transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute inset-0"
                   >
-                    <ProjectCover project={activeProject} index={safeIndex} />
+                    <ProjectCover project={activeProject} index={safeIndex} animateDiagram={previewSeen} />
                   </motion.div>
                 </AnimatePresence>
                 <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/10" />

@@ -324,6 +324,31 @@
   animation: aurora-drift 28s ease-in-out infinite;
 }
 
+.testimonial-scroll {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .testimonial-marquee {
+    display: none;
+  }
+  .testimonial-scroll {
+    display: flex;
+  }
+}
+
+@keyframes project-diagram-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-diagram-trace {
+    stroke-dasharray: 1;
+    animation: project-diagram-draw 320ms ease-out both;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

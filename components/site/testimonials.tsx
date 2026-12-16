@@ -19,7 +19,7 @@ function ReviewCard({ review, index }: { review: Review; index: number }) {
   const hasRealAvatar = review.avatarUrl && !review.avatarUrl.includes("placeholder")
 
   return (
-    <figure className="mr-4 flex w-[19rem] shrink-0 flex-col justify-between whitespace-normal rounded-2xl border border-white/[0.08] bg-white/[0.025] p-6 transition-colors duration-500 hover:border-primary/25 hover:bg-white/[0.045] sm:mr-5 sm:w-[23rem] sm:p-7">
+    <figure className="mr-4 flex w-[19rem] max-w-[calc(100vw-2rem)] shrink-0 snap-start flex-col justify-between whitespace-normal rounded-2xl border border-white/[0.08] bg-white/[0.025] p-6 transition-colors duration-500 hover:border-primary/25 hover:bg-white/[0.045] sm:mr-5 sm:w-[23rem] sm:p-7">
       <div>
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-1" role="img" aria-label={`${review.rating || 5} out of 5 stars`}>
@@ -114,14 +114,26 @@ export function Testimonials({ reviews }: { reviews: Review[] }) {
       </div>
 
       <Reveal delay={0.12} className="mt-14">
-        <div className="relative">
+        <div className="testimonial-marquee relative">
           <Marquee duration={64} className="mask-fade-x py-2">
             {loop.map((review, index) => (
-              <ReviewCard key={`${review.id}-${index}`} review={review} index={index % reviews.length} />
+              <div key={`${review.id}-${index}`} aria-hidden={index >= reviews.length ? true : undefined}>
+                <ReviewCard review={review} index={index % reviews.length} />
+              </div>
             ))}
           </Marquee>
           <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-ink to-transparent sm:w-32" />
           <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-ink to-transparent sm:w-32" />
+        </div>
+        <div
+          role="region"
+          aria-label="Client reviews"
+          tabIndex={0}
+          className="testimonial-scroll snap-x snap-proximity overflow-x-auto overscroll-x-contain px-4 py-2 [scroll-padding-inline:1rem] focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-6 sm:[scroll-padding-inline:1.5rem]"
+        >
+          {reviews.map((review, index) => (
+            <ReviewCard key={review.id} review={review} index={index} />
+          ))}
         </div>
       </Reveal>
     </section>

@@ -1,35 +1,10 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
-import { DEFAULT_SITE_DATA } from "@/lib/site-defaults"
-import { fetchSiteData } from "@/lib/site-data-client"
+import { useMemo } from "react"
 import type { SiteData } from "@/lib/site-types"
 
-export function usePortfolioData(loadSiteData: () => Promise<SiteData> = fetchSiteData) {
-  const [siteData, setSiteData] = useState<SiteData>(DEFAULT_SITE_DATA)
-
-  useEffect(() => {
-    let isMounted = true
-
-    const loadTimer = window.setTimeout(() => {
-      void loadSiteData()
-        .then((data) => {
-          if (isMounted) {
-            setSiteData(data)
-          }
-        })
-        .catch((error: unknown) => {
-          console.error("Failed to load portfolio data; continuing with bundled defaults.", error)
-        })
-    }, 800)
-
-    return () => {
-      isMounted = false
-      window.clearTimeout(loadTimer)
-    }
-  }, [loadSiteData])
-
-  const visibility = siteData.visibility ?? DEFAULT_SITE_DATA.visibility
+export function usePortfolioData(siteData: SiteData) {
+  const visibility = siteData.visibility
   const profile = siteData.profile
   const skills = useMemo(
     () => (visibility.skills ? siteData.skills.filter((skill) => skill.visible !== false) : []),

@@ -1,11 +1,15 @@
 import type { MetadataRoute } from "next"
+import { getSiteData } from "@/lib/site-data"
+import { siteTitle, siteDescription } from "@/lib/seo"
 
-export default function manifest(): MetadataRoute.Manifest {
+export const dynamic = "force-dynamic"
+
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const { profile } = await getSiteData()
   return {
-    name: "Shahroz Khan | Python Backend Developer",
+    name: siteTitle(profile),
     short_name: "Shahroz Khan",
-    description:
-      "Python Backend Developer building reliable APIs, backend applications, and practical automations.",
+    description: siteDescription(profile),
     start_url: "/",
     display: "standalone",
     background_color: "#07070a",
