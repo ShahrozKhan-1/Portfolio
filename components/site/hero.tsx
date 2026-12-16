@@ -89,7 +89,7 @@ export function Hero({ profile, skills, projects }: HeroProps) {
             <FadeIn delay={0.5}>
               <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <span className="font-mono text-[0.7rem] uppercase tracking-label text-white/55">
-                  Python Backend Developer
+                  {profile.role}
                 </span>
                 <span className="h-px w-8 bg-white/20" />
                 <span className="font-serif text-xl italic text-white/60">

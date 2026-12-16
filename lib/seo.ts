@@ -2,23 +2,23 @@ import type { Profile, Project } from "@/lib/site-types"
 
 export const SITE_URL = "https://shahrozkhan.vercel.app"
 export const SITE_NAME = "Shahroz Khan"
-export const SITE_TITLE = "Shahroz Khan | Python Backend Developer"
-export const SITE_DESCRIPTION =
-  "Python backend developer in Lahore, Pakistan. I build REST APIs, data pipelines and automations with Django, FastAPI, PostgreSQL, Redis and Docker."
-export const SITE_KEYWORDS = [
-  "Shahroz Khan",
-  "Python Backend Developer",
-  "Python Developer Lahore",
-  "Django Developer",
-  "FastAPI Developer",
-  "REST API Development",
-  "Django REST Framework",
-  "Python Automation",
-  "Web Scraping",
-  "PostgreSQL",
-  "Backend Engineer Pakistan",
-  "AI Integrations",
-]
+export function siteTitle(profile: Profile) {
+  return `${profile.name} | ${profile.role}`
+}
+
+export function siteDescription(profile: Profile) {
+  return `${profile.role} in ${profile.location}. I build REST APIs, data pipelines and automations with Django, FastAPI, PostgreSQL, Redis and Docker.`
+}
+
+export function siteKeywords(profile: Profile) {
+  return [
+    profile.name,
+    profile.role,
+    `${profile.role} ${profile.location}`,
+    "Django", "FastAPI", "REST API Development", "Django REST Framework",
+    "Python Automation", "Web Scraping", "PostgreSQL", "AI Integrations",
+  ]
+}
 
 export const SOCIAL_PROFILES = [
   "https://github.com/ShahrozKhan-1",
@@ -77,7 +77,7 @@ export function personSchema(profile: Profile) {
     knowsLanguage: ["English", "Urdu"],
     hasOccupation: {
       "@type": "Occupation",
-      name: "Python Backend Developer",
+      name: profile.role,
       occupationLocation: { "@type": "City", name: "Lahore" },
       skills: "Python, Django, FastAPI, PostgreSQL, Redis, Docker, Selenium, API design",
     },
@@ -85,25 +85,25 @@ export function personSchema(profile: Profile) {
   }
 }
 
-export function websiteSchema() {
+export function websiteSchema(profile: Profile) {
   return {
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     url: SITE_URL,
     name: `${SITE_NAME} Portfolio`,
-    description: SITE_DESCRIPTION,
+    description: siteDescription(profile),
     inLanguage: "en",
     publisher: { "@id": `${SITE_URL}/#person` },
   }
 }
 
-export function profilePageSchema() {
+export function profilePageSchema(profile: Profile) {
   return {
     "@type": "ProfilePage",
     "@id": `${SITE_URL}/#profile`,
     url: SITE_URL,
-    name: SITE_TITLE,
-    description: SITE_DESCRIPTION,
+    name: siteTitle(profile),
+    description: siteDescription(profile),
     isPartOf: { "@id": `${SITE_URL}/#website` },
     about: { "@id": `${SITE_URL}/#person` },
     mainEntity: { "@id": `${SITE_URL}/#person` },
@@ -121,7 +121,7 @@ export function projectSchema(project: Project) {
     headline: project.title,
     description: project.longDescription || project.description,
     url,
-    image: absoluteUrl("/og.png"),
+    image: absoluteUrl("/og-portfolio.png"),
     inLanguage: "en",
     genre: "Backend engineering case study",
     keywords: project.techStack.join(", "),

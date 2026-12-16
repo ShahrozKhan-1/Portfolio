@@ -122,7 +122,7 @@ export async function generateMetadata({
       siteName: `${SITE_NAME} Portfolio`,
       images: [
         {
-          url: "/og.png",
+          url: "/og-portfolio.png",
           width: 1200,
           height: 630,
           alt: `${project.title}: backend case study by ${SITE_NAME}`,
@@ -133,7 +133,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: ["/og.png"],
+      images: ["/og-portfolio.png"],
     },
   }
 }

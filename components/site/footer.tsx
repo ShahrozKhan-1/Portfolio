@@ -43,7 +43,7 @@ export function SiteFooter({ profile, basePath = "" }: { profile: Profile; baseP
             <span className="sr-only">home</span>
           </Link>
           <p className="mt-5 max-w-sm text-[0.9rem] leading-relaxed text-white/55">
-            Python backend developer building reliable APIs, data pipelines and automation systems
+            {profile.role} building reliable APIs, data pipelines and automation systems
             from Lahore, Pakistan.
           </p>
           <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/[0.09] px-3 py-1.5">

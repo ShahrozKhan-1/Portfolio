@@ -23,7 +23,7 @@ export async function PUT(request: Request) {
   })
 
   await updateProfile(profile)
-  revalidatePath("/")
+  revalidatePath("/", "layout")
   revalidatePath("/admin")
 
   return NextResponse.json({ message: "Profile updated successfully." })

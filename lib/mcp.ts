@@ -126,7 +126,7 @@ export function createPortfolioMcpServer() {
       const current = await getSiteData()
       const updated = normalizeProfileInput({ ...current.profile, ...input })
       await updateProfile(updated)
-      revalidatePath("/")
+      revalidatePath("/", "layout")
       revalidatePath("/admin")
       return textResult({ message: "Profile updated successfully.", profile: (await getSiteData()).profile })
     } catch (error) {

@@ -7,12 +7,12 @@ import { Backdrop } from "@/components/site/backdrop"
 import { Preloader } from "@/components/site/preloader"
 import { RouteProgress } from "@/components/site/route-progress"
 import { ScrollProgress } from "@/components/site/scroll-progress"
-import { DEFAULT_SITE_DATA } from "@/lib/site-defaults"
+import { getSiteData } from "@/lib/site-data"
 import {
-  SITE_DESCRIPTION,
-  SITE_KEYWORDS,
+  siteDescription,
+  siteKeywords,
   SITE_NAME,
-  SITE_TITLE,
+  siteTitle,
   SITE_URL,
   personSchema,
   websiteSchema,
@@ -46,59 +46,59 @@ const serif = Instrument_Serif({
   display: "swap",
 })
 
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [personSchema(DEFAULT_SITE_DATA.profile), websiteSchema()],
-}
+export const dynamic = "force-dynamic"
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: SITE_TITLE,
-    template: "%s | Shahroz Khan",
-  },
-  description: SITE_DESCRIPTION,
-  applicationName: "Shahroz Khan Portfolio",
-  category: "technology",
-  keywords: SITE_KEYWORDS,
-  authors: [{ name: SITE_NAME, url: SITE_URL }],
-  creator: SITE_NAME,
-  publisher: SITE_NAME,
-  alternates: { canonical: "/" },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+export async function generateMetadata(): Promise<Metadata> {
+  const { profile } = await getSiteData()
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: siteTitle(profile),
+      template: "%s | Shahroz Khan",
+    },
+    description: siteDescription(profile),
+    applicationName: "Shahroz Khan Portfolio",
+    category: "technology",
+    keywords: siteKeywords(profile),
+    authors: [{ name: SITE_NAME, url: SITE_URL }],
+    creator: SITE_NAME,
+    publisher: SITE_NAME,
+    alternates: { canonical: "/" },
+    robots: {
       index: true,
       follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
-    },
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "/",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    siteName: "Shahroz Khan Portfolio",
-    images: [
-      {
-        url: "/og.png",
-        width: 1200,
-        height: 630,
-        alt: "Shahroz Khan, Python Backend Developer",
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
       },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    images: ["/og.png"],
-  },
-  formatDetection: { email: false, address: false, telephone: false },
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      url: "/",
+      title: siteTitle(profile),
+      description: siteDescription(profile),
+      siteName: "Shahroz Khan Portfolio",
+      images: [
+        {
+          url: "/og-portfolio.png",
+          width: 1200,
+          height: 630,
+          alt: siteTitle(profile),
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: siteTitle(profile),
+      description: siteDescription(profile),
+      images: ["/og-portfolio.png"],
+    },
+    formatDetection: { email: false, address: false, telephone: false },
+  }
 }
 
 export const viewport: Viewport = {
@@ -108,11 +108,17 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const { profile } = await getSiteData()
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [personSchema(profile), websiteSchema(profile)],
+  }
+
   return (
     <html lang="en" suppressHydrationWarning className="dark">
       <body
