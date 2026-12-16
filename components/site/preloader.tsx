@@ -1,22 +1,33 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+import { motion, useReducedMotion } from "framer-motion"
 
 const STORAGE_KEY = "sk-intro-v1"
+const IntroReady = createContext(true)
+
+export function useIntroReady() {
+  return useContext(IntroReady)
+}
 
 /**
  * A short, cinematic intro curtain. Plays once per browser session and is
  * skipped entirely for visitors who prefer reduced motion.
  */
-export function Preloader() {
+export function Preloader({ children }: { children: ReactNode }) {
   const prefersReducedMotion = useReducedMotion()
   const [phase, setPhase] = useState<"loading" | "leaving" | "done">("loading")
   const [progress, setProgress] = useState(0)
+  const [introReady, setIntroReady] = useState(false)
 
   useEffect(() => {
-    const alreadySeen = window.sessionStorage.getItem(STORAGE_KEY)
-    const isCompactScreen = window.matchMedia("(max-width: 767px)").matches
+    let alreadySeen = false
+    try {
+      alreadySeen = window.sessionStorage.getItem(STORAGE_KEY) === "1"
+    } catch {
+      // The intro can still play when storage is unavailable.
+    }
+    const isCompactScreen = !window.matchMedia("(min-width: 768px)").matches
     const saveData =
       (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ===
       true
@@ -29,10 +40,20 @@ export function Preloader() {
     }
 
     let frame = 0
+    let exitTimer = 0
+    let revealTimer = 0
+    let finishTimer = 0
     const duration = 650
     const start = performance.now()
     const originalOverflow = document.documentElement.style.overflow
     document.documentElement.style.overflow = "hidden"
+    let scrollLocked = true
+
+    const unlockScroll = () => {
+      if (!scrollLocked) return
+      document.documentElement.style.overflow = originalOverflow
+      scrollLocked = false
+    }
 
     const tick = (now: number) => {
       const elapsed = Math.min(1, (now - start) / duration)
@@ -41,7 +62,18 @@ export function Preloader() {
       if (elapsed < 1) {
         frame = window.requestAnimationFrame(tick)
       } else {
-        window.setTimeout(() => setPhase("leaving"), 120)
+        exitTimer = window.setTimeout(() => {
+          unlockScroll()
+          setPhase("leaving")
+          try {
+            window.sessionStorage.setItem(STORAGE_KEY, "1")
+          } catch {
+            // Restricted storage only affects subsequent visits.
+          }
+          // Wait for the curtain to approach the hero text before starting its entrance.
+          revealTimer = window.setTimeout(() => setIntroReady(true), 200)
+          finishTimer = window.setTimeout(() => setPhase("done"), 760)
+        }, 120)
       }
     }
 
@@ -49,24 +81,19 @@ export function Preloader() {
 
     return () => {
       window.cancelAnimationFrame(frame)
-      document.documentElement.style.overflow = originalOverflow
+      window.clearTimeout(exitTimer)
+      window.clearTimeout(revealTimer)
+      window.clearTimeout(finishTimer)
+      unlockScroll()
     }
   }, [prefersReducedMotion])
 
-  useEffect(() => {
-    if (phase !== "leaving") return
-    window.sessionStorage.setItem(STORAGE_KEY, "1")
-    document.documentElement.style.overflow = ""
-    const timer = window.setTimeout(() => setPhase("done"), 760)
-    return () => window.clearTimeout(timer)
-  }, [phase])
-
   return (
-    <AnimatePresence>
+    <IntroReady.Provider value={introReady || phase === "done"}>
       {phase !== "done" && (
         <motion.div
           key="preloader"
-          className="preloader fixed inset-0 z-[150] flex flex-col justify-between bg-ink px-5 py-6 print:hidden sm:px-8 lg:px-12"
+          className="preloader fixed inset-0 z-[150] hidden flex-col justify-between bg-ink px-5 py-6 motion-safe:md:flex print:!hidden sm:px-8 lg:px-12"
           initial={{ y: 0 }}
           animate={phase === "leaving" ? { y: "-100%" } : { y: 0 }}
           transition={{ duration: 0.72, ease: [0.76, 0, 0.24, 1] }}
@@ -116,6 +143,7 @@ export function Preloader() {
           </div>
         </motion.div>
       )}
-    </AnimatePresence>
+      {children}
+    </IntroReady.Provider>
   )
 }

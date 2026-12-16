@@ -44,14 +44,23 @@ const EDGES = [
   [2, 8],
 ]
 
+const PROJECT_PATHS: Partial<Record<string, number[][]>> = {
+  visionims: [[0, 1, 3, 5], [8, 2, 4, 5]],
+  evahires: [[1, 2, 4, 7, 6]],
+  "web-scraping-automation": [[0, 2], [1, 2], [8, 2], [2, 4, 5, 6]],
+  "automation-ai-integration": [[0, 1, 3, 4, 7, 8, 0]],
+}
+
 export function ProjectCover({
   project,
   index,
   variant = "preview",
+  animateDiagram = false,
 }: {
   project: Project
   index: number
   variant?: "preview" | "compact"
+  animateDiagram?: boolean
 }) {
   const isPlaceholder = !project.imageUrl || project.imageUrl.includes("placeholder")
 
@@ -71,6 +80,8 @@ export function ProjectCover({
   const compact = variant === "compact"
   const tint = TINTS[index % TINTS.length]
   const glow = GLOWS[index % GLOWS.length]
+  const paths = PROJECT_PATHS[project.slug] ?? [[0, 2, 4, 5, 6]]
+  const activeNodes = new Set(paths.flat())
   const tags = project.tags
     .split(",")
     .map((tag) => tag.trim())
@@ -86,6 +97,7 @@ export function ProjectCover({
         className="absolute inset-0 bg-[linear-gradient(120deg,transparent_35%,rgba(255,255,255,0.055)_48%,transparent_62%)]"
       />
 
+      {/* These paths are decorative and reuse the cover's existing network. */}
       <svg
         aria-hidden="true"
         viewBox="0 0 400 280"
@@ -108,16 +120,31 @@ export function ProjectCover({
             />
           )
         })}
+        {paths.map((path, index) => (
+          <polyline
+            key={path.join("-")}
+            className={animateDiagram ? "project-diagram-trace" : undefined}
+            style={animateDiagram ? { animationDelay: `${index * 40}ms` } : undefined}
+            points={path.map((node) => `${NODES[node].x},${NODES[node].y}`).join(" ")}
+            pathLength={1}
+            fill="none"
+            stroke="#C8FA4F"
+            strokeOpacity="0.68"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ))}
         {NODES.map((node, nodeIndex) => (
           <g key={nodeIndex}>
-            {nodeIndex % 4 === 0 ? (
+            {activeNodes.has(nodeIndex) ? (
               <circle cx={node.x} cy={node.y} r={node.r * 3} fill="rgba(200,250,79,0.16)" />
             ) : null}
             <circle
               cx={node.x}
               cy={node.y}
               r={node.r}
-              fill={nodeIndex % 4 === 0 ? "#C8FA4F" : "rgba(255,255,255,0.72)"}
+              fill={activeNodes.has(nodeIndex) ? "#C8FA4F" : "rgba(255,255,255,0.72)"}
             />
           </g>
         ))}

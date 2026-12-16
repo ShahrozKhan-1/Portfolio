@@ -143,10 +143,11 @@ export default async function RootLayout({
           Skip to content
         </a>
         <Backdrop />
-        <Preloader />
         <ScrollProgress />
         <RouteProgress />
-        <div className="relative z-10">{children}</div>
+        <Preloader>
+          <div className="relative z-10">{children}</div>
+        </Preloader>
         <Toaster
           theme="dark"
           position="bottom-right"
